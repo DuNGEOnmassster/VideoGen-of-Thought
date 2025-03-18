@@ -7,9 +7,9 @@ import pandas as pd
 from transformers import AutoModel
 import math
 from ignite.metrics import PSNR
-from torchvision import transforms
-from torch.nn import functional as F
 from torchvision.models import inception_v3
+from torch.nn import functional as F
+from torchvision import transforms
 
 # Utility function to iterate over frames from a video
 def _frame_from_video(video):
@@ -21,8 +21,8 @@ def _frame_from_video(video):
             break
 
 # Load ViCLIP model from local directory
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-viclip_dir = "/storage/home/mingzhe/code/VideoGen-of-Thought/evaluate/ViCLIP_B_16"
+device = torch.device("cuda")
+viclip_dir = "/data/nas/mingzhe/code-release/VideoGen-of-Thought-official/weights/ViCLIP-B-16-hf"
 model = AutoModel.from_pretrained(viclip_dir, trust_remote_code=True).to(device)
 tokenizer = model.tokenizer
 models = {"viclip": model, "tokenizer": tokenizer}
@@ -132,16 +132,16 @@ def calculate_inception_score(frames, model, n_split=10, eps=1e-16):
         return 1.0
 
 # Define paths and settings
-json_data_base_dir = "/storage/home/mingzhe/code/VideoGen-of-Thought/evaluate/Ablation_Studies"
+json_data_base_dir = "/data/nas/mingzhe/code-release/VideoGen-of-Thought-official/evaluate/Ablation_Studies"
 text_prompt_path = os.path.join(json_data_base_dir, "cyclist/test_prompts.txt")
 with open(text_prompt_path, 'r') as f:
     data = [line.strip() for line in f.readlines()]
 
 base_directories = {
-    "with_EP_with_IP": "/storage/home/mingzhe/code/VideoGen-of-Thought/evaluate/results/Ablation/with_EP_with_IP/samples_separate",
-    "with_EP_without_IP": "/storage/home/mingzhe/code/VideoGen-of-Thought/evaluate/results/Ablation/with_EP_without_IP/samples_separate",
-    "without_EP_with_IP": "/storage/home/mingzhe/code/VideoGen-of-Thought/evaluate/results/Ablation/without_EP_with_IP/samples_separate",
-    "without_EP_without_IP": "/storage/home/mingzhe/code/VideoGen-of-Thought/evaluate/results/Ablation/without_EP_without_IP/samples_separate"
+    "with_EP_with_IP": "/data/nas/mingzhe/code-release/VideoGen-of-Thought-official/Experiment/Ablation/with_EP_with_IP/samples_separate",
+    "with_EP_without_IP": "/data/nas/mingzhe/code-release/VideoGen-of-Thought-official/Experiment/Ablation/with_EP_without_IP/samples_separate",
+    "without_EP_with_IP": "/data/nas/mingzhe/code-release/VideoGen-of-Thought-official/Experiment/Ablation/without_EP_with_IP/samples_separate",
+    "without_EP_without_IP": "/data/nas/mingzhe/code-release/VideoGen-of-Thought-official/Experiment/Ablation/without_EP_without_IP/samples_separate"
 }
 
 # Initialize global dictionary to store scores
@@ -204,5 +204,5 @@ overall_averages = {
 
 # Save overall average scores
 overall_avg_df = pd.DataFrame.from_dict(overall_averages, orient='index')
-overall_avg_df.to_csv("/storage/home/mingzhe/code/VideoGen-of-Thought/evaluate/results/ablation_clip_scores.csv")
+overall_avg_df.to_csv("/data/nas/mingzhe/code-release/VideoGen-of-Thought-official/Experiment/Ablation_clip_scores.csv")
 print("Saved overall average scores across all methods in 'ablation_clip_scores.csv'")
